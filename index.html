@@ -140,6 +140,36 @@ audio{height:40px;max-width:100%}
 .aiBox video{display:none;margin-top:14px}
 footer{text-align:center;color:var(--faint);font-size:.88rem;margin-top:34px;line-height:1.7}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* speaking preview */
+.phone.speaking{border-color:var(--gold);box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 8px #171208,0 0 46px rgba(212,175,55,.5)}
+.phone img.photo.speaking{animation:none;will-change:transform}
+.bless .w{opacity:.45;transition:opacity .15s,color .15s}
+.bless .w.said{opacity:1;color:#ffe9a8}
+.playInner{display:flex;flex-direction:column;align-items:center;gap:14px}
+.disc{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#ffe9a8,var(--gold) 65%,#b98c22);
+  box-shadow:0 14px 38px rgba(0,0,0,.6),0 0 0 6px rgba(212,175,55,.35);animation:discPulse 1.6s ease-in-out infinite}
+.disc svg{width:42px;height:42px;fill:#241a04;transform:translateX(-3px)}
+@keyframes discPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.disc{animation:none}}
+.playOverlay{position:absolute;inset:0;z-index:5;display:none;place-items:center;width:100%;border:0;
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.42));padding:20px}
+.playOverlay.on{display:grid}
+.playOverlay .lbl,.vidPlay .lbl{font-weight:900;font-size:1.14rem;color:#fff;background:rgba(0,0,0,.62);
+  padding:9px 20px;border-radius:999px;border:1px solid var(--line);text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.speakBar{position:absolute;top:108px;inset-inline:0;z-index:4;display:none;justify-content:center;pointer-events:none}
+.speakBar.on{display:flex}
+.speakBar .pill{display:inline-flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);
+  border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:800;color:var(--gold2)}
+.eq{display:flex;gap:3px;align-items:flex-end;height:18px}
+.eq i{width:4px;height:5px;border-radius:2px;background:var(--gold2);transition:height .07s linear}
+.phoneProg{position:absolute;bottom:0;inset-inline:0;height:5px;background:rgba(255,255,255,.16);display:none;z-index:4}
+.phoneProg.on{display:block}
+.phoneProg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.vidWrap{position:relative}
+.vidPlay{position:absolute;inset:0;z-index:3;display:none;place-items:center;width:100%;border:0;
+  border-radius:14px;background:rgba(0,0,0,.38);padding:20px}
+.vidPlay.on{display:grid}
 </style>
 </head>
 <body>
@@ -219,7 +249,15 @@ footer{text-align:center;color:var(--faint);font-size:.88rem;margin-top:34px;lin
       <!-- result -->
       <section class="card result" id="result">
         <h2 class="step"><span class="n">✓</span> הסרטון מוכן!</h2>
-        <video id="resultVideo" controls playsinline></video>
+        <div class="vidWrap">
+          <video id="resultVideo" controls playsinline></video>
+          <button type="button" class="vidPlay" id="vidPlay" aria-label="נגנו את הסרטון עם קול">
+            <span class="playInner">
+              <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20"/></svg></span>
+              <span class="lbl">נגנו עם קול</span>
+            </span>
+          </button>
+        </div>
         <div class="actions">
           <a class="act main" id="dlVideo" download="ברכה-מדברת.mp4" href="#">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
@@ -266,9 +304,19 @@ footer{text-align:center;color:var(--faint);font-size:.88rem;margin-top:34px;lin
         <div class="veil"></div>
         <div class="evTitle" id="pvTitle">יום הולדת שמח</div>
         <div class="evSub" id="pvName"></div>
+        <div class="speakBar" id="speakBar"><span class="pill">
+          <span class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></span>מדבר עכשיו
+        </span></div>
         <div class="bless" id="pvText"></div>
+        <button type="button" class="playOverlay" id="playOverlay" aria-label="נגנו את הברכה בקול">
+          <span class="playInner">
+            <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20"/></svg></span>
+            <span class="lbl" id="playLbl">שמעו את הברכה מדברת</span>
+          </span>
+        </button>
+        <div class="phoneProg" id="phoneProg"><i id="phoneProgBar"></i></div>
       </div>
-      <p class="previewCap">תצוגה מקדימה חיה — ככה ייראה הסרטון</p>
+      <p class="previewCap" id="previewCap">תצוגה מקדימה חיה — ככה ייראה הסרטון</p>
     </div>
   </div>
 
@@ -308,7 +356,31 @@ var EVENTS=[
    {b:"ברכת תודה",t:"תודה רבה {שם} על הכל. אין כמוך, ומאחלים לך שכל הטוב שאתה נותן יחזור אליך כפליים."}]}
 ];
 var state={event:EVENTS[0],voice:"male",photoURL:null,photoImg:null,photoName:"",
-  audioURL:null,audioBlob:null,videoBlob:null,videoURL:null,videoExt:"mp4",busy:false,aiCancelled:false};
+  audioURL:null,audioBlob:null,audioBlobURL:null,videoBlob:null,videoURL:null,videoExt:"mp4",
+  busy:false,aiCancelled:false,actx:null,audioBuf:null,audioKey:"",speaking:false,tapResolve:null};
+
+/* ---------- audio unlock (must happen inside the tap) ---------- */
+function unlockAudio(){
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  if(!state.actx)state.actx=new AC();
+  if(state.actx.state!=="running"){
+    state.actx.resume().catch(function(){});
+    /* silent blip unlocks audio on iOS */
+    try{var b=state.actx.createBuffer(1,1,22050),s=state.actx.createBufferSource();
+      s.buffer=b;s.connect(state.actx.destination);s.start(0);}catch(e){}
+  }
+  return state.actx;
+}
+function currentKey(){return state.voice+"|"+$("text").value.trim()}
+function refreshOverlay(){
+  var ov=$("playOverlay");
+  if(!state.photoImg||state.busy||state.speaking){ov.className="playOverlay";return;}
+  $("playLbl").textContent=(state.audioBuf&&state.audioKey===currentKey())
+    ?"נגנו שוב — שמעו את הברכה":"שמעו את הברכה מדברת";
+  ov.className="playOverlay on";
+  $("previewCap").textContent="לחצו על כפתור הנגן — התמונה תדבר בקול, והסרטון ייבנה עם הקריינות";
+}
 
 /* sparkles in phone */
 (function(){var p=$("phone");for(var i=0;i<16;i++){var s=document.createElement("span");s.className="spark";
@@ -366,8 +438,11 @@ function updatePreview(){
   var n=$("toName").value.trim(),f=$("fromName").value.trim();
   $("pvName").textContent=n?("ל"+n):"";
   var t=$("text").value.trim();
-  $("pvText").textContent=t+(f?("\n"+f):"");
-  $("pvText").style.whiteSpace="pre-line";
+  if(!state.speaking){
+    $("pvText").textContent=t+(f?("\n"+f):"");
+    $("pvText").style.whiteSpace="pre-line";
+  }
+  refreshOverlay();
   $("count").textContent=$("text").value.length;
   $("secs").textContent=Math.max(1,Math.round(t.length/13));
   renderTplsSoft();
@@ -397,7 +472,7 @@ function loadPhoto(file){
     $("phoneImg").src=url;$("phoneImg").style.display="block";$("phoneEmpty").style.display="none";
     $("thumb").src=url;$("thumbName").textContent=state.photoName;
     $("drop").style.display="none";$("thumbRow").style.display="flex";
-    setStatus("",false);
+    setStatus("",false);refreshOverlay();
   };
   img.onerror=function(){setStatus("לא הצלחנו לקרוא את התמונה הזו — נסו תמונה אחרת.",true)};
   img.src=url;
@@ -406,12 +481,14 @@ function loadPhoto(file){
 /* ---------- voice ---------- */
 function setVoice(v){state.voice=v;
   $("vMale").setAttribute("aria-pressed",v==="male"?"true":"false");
-  $("vFemale").setAttribute("aria-pressed",v==="female"?"true":"false");}
+  $("vFemale").setAttribute("aria-pressed",v==="female"?"true":"false");
+  refreshOverlay();}
 $("vMale").onclick=function(){setVoice("male")};
 $("vFemale").onclick=function(){setVoice("female")};
 
 var sampleCache={};
 $("sampleBtn").onclick=function(){
+  unlockAudio();
   var btn=this;
   if(sampleCache[state.voice]){playSample(sampleCache[state.voice]);return;}
   btn.disabled=true;btn.textContent="טוען דוגמה… (השרת אולי מתעורר)";
@@ -450,94 +527,206 @@ function setStatus(msg,isErr,pct){
   $("statusBar").style.width=(pct||0)+"%";
 }
 
-/* ---------- create ---------- */
-$("createBtn").onclick=function(){
-  if(state.busy)return;
+/* ---------- create: narration first, heard live, recorded with sound ---------- */
+$("createBtn").onclick=function(){startCreate()};
+$("playOverlay").onclick=function(){
+  unlockAudio();
+  if(state.tapResolve){var r=state.tapResolve;state.tapResolve=null;r();return;}
+  if(state.busy||state.speaking)return;
+  if(state.audioBuf&&state.audioKey===currentKey()){replayPreview();return;}
+  startCreate();
+};
+function replayPreview(){
+  state.busy=true;refreshOverlay();
+  ensureRunning().then(function(){
+    return playNarration(state.audioBuf,$("text").value.trim(),false);
+  }).catch(function(){}).finally(function(){
+    state.busy=false;refreshOverlay();});
+}
+function ensureRunning(){
+  var actx=unlockAudio();
+  if(!actx)return Promise.reject(new Error("הדפדפן לא תומך בשמע"));
+  if(actx.state==="running")return Promise.resolve(actx);
+  return actx.resume().then(function(){
+    if(actx.state==="running")return actx;
+    /* browser still blocks sound: wait for a tap on the big play button */
+    setStatus("הקריינות מוכנה — לחצו על כפתור הנגן הגדול בתצוגה כדי לשמוע אותה.",false,32);
+    $("playLbl").textContent="לחצו כדי לשמוע את הברכה";
+    $("playOverlay").className="playOverlay on";
+    $("phone").scrollIntoView({behavior:"smooth",block:"center"});
+    return new Promise(function(res){state.tapResolve=res;}).then(function(){
+      return actx.resume().then(function(){return actx;});
+    });
+  });
+}
+function startCreate(){
+  if(state.busy||state.speaking)return;
   var text=$("text").value.trim();
   if(!state.photoImg){setStatus("קודם מעלים תמונה — שלב 1 למעלה.",true,0);
     $("drop").scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(text.length<4){setStatus("כתבו טקסט ברכה או בחרו תבנית — שלב 2.",true,0);
     $("text").focus();return;}
+  unlockAudio(); /* inside the tap, so the browser lets the voice play */
   state.busy=true;$("createBtn").disabled=true;$("result").className="card result";
+  refreshOverlay();
   setStatus(serverReady?"מקליט את הקריינות בעברית…":"מעיר את שרת הקריינות… זה יכול לקחת עד דקה, לא לסגור את הדף.",false,12);
   requestVoice(text,state.voice,function(n){
     setStatus("השרת עוד מתעורר, מנסה שוב ("+n+"/3)…",false,18);})
   .then(function(url){
     state.audioURL=url;
-    return fetch(url).then(function(r){return r.blob()}).then(function(b){state.audioBlob=b;});
+    return fetch(url).then(function(r){return r.blob()});
+  })
+  .then(function(b){
+    if(!b||b.size<1000)throw new Error("השרת החזיר קריינות ריקה");
+    state.audioBlob=b;
+    if(state.audioBlobURL)URL.revokeObjectURL(state.audioBlobURL);
+    state.audioBlobURL=URL.createObjectURL(b);
+    return b.arrayBuffer();
+  })
+  .then(function(buf){
+    return ensureRunning().then(function(actx){
+      return new Promise(function(res,rej){
+        var p=actx.decodeAudioData(buf,res,rej);
+        if(p&&p.catch)p.catch(rej);
+      });
+    });
+  })
+  .then(function(audioBuf){
+    state.audioBuf=audioBuf;state.audioKey=currentKey();
+    setStatus("הקריינות מוכנה! שומעים אותה עכשיו בתצוגה, והסרטון נבנה עם הקול…",false,35);
+    $("phone").scrollIntoView({behavior:"smooth",block:"center"});
+    return playNarration(audioBuf,text,true);
   })
   .then(function(){
-    setStatus("הקריינות מוכנה! בונה את הסרטון מהתמונה…",false,35);
-    return recordVideo();
-  })
-  .then(function(){
-    setStatus("הסרטון מוכן!",false,100);
+    setStatus("הסרטון מוכן — עם קול!",false,100);
     showResult();
-    setTimeout(function(){setStatus("",false)},2500);
+    setTimeout(function(){setStatus("",false)},3000);
   })
   .catch(function(e){
-    setStatus("משהו השתבש: "+(e&&e.message?e.message:e)+". בדקו חיבור ונסו שוב — השרת לפעמים צריך דקה להתעורר.",true,0);
+    setStatus("הקריינות לא הצליחה ("+(e&&e.message?e.message:e)+") — לא נוצר סרטון שקט. בדקו חיבור לאינטרנט ולחצו שוב על \"צרו סרטון\" או על כפתור הנגן בתצוגה.",true,0);
   })
-  .finally(function(){state.busy=false;$("createBtn").disabled=false;});
-};
+  .finally(function(){
+    state.busy=false;$("createBtn").disabled=false;refreshOverlay();});
+}
 
-/* record canvas + voice into a real video file */
-function recordVideo(){
+/* Play the narration out loud in the preview (pulse + subtitles synced to
+   the voice) and, when record=true, capture canvas + the same audio into a
+   video file that ends exactly when the narration ends. */
+function playNarration(audioBuf,text,record){
   return new Promise(function(resolve,reject){
-    var W=720,H=1280;
-    var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
-    var ctx=canvas.getContext("2d");
-    var AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC||!canvas.captureStream||typeof MediaRecorder==="undefined"){
-      /* fallback: animated photo + audio player, still downloadable voice */
-      state.videoBlob=null;resolve();return;
+    var actx=state.actx;
+    var dur=audioBuf.duration;
+    /* --- preview subtitles: word spans lit up as they are spoken --- */
+    var words=text.split(/\s+/).filter(Boolean);
+    var weights=[],totalW=0;
+    words.forEach(function(w){totalW+=w.length+2;weights.push(totalW);});
+    var pv=$("pvText");pv.innerHTML="";pv.style.whiteSpace="normal";
+    var spans=words.map(function(w,i){
+      var s=document.createElement("span");s.className="w";s.textContent=w;
+      pv.appendChild(s);if(i<words.length-1)pv.appendChild(document.createTextNode(" "));
+      return s;});
+    var from=$("fromName").value.trim();
+    if(from){pv.appendChild(document.createElement("br"));
+      var fs=document.createElement("span");fs.className="w said";fs.textContent=from;pv.appendChild(fs);}
+    /* --- speaking UI --- */
+    state.speaking=true;
+    $("phone").classList.add("speaking");
+    $("phoneImg").classList.add("speaking");
+    $("speakBar").className="speakBar on";
+    $("phoneProg").className="phoneProg on";
+    $("playOverlay").className="playOverlay";
+    $("previewCap").textContent="הקריינות מתנגנת — התמונה מדברת";
+    var eqBars=$("eq").children;
+    /* --- audio graph: voice -> analyser -> speakers AND recorder --- */
+    var src=actx.createBufferSource();src.buffer=audioBuf;
+    var analyser=actx.createAnalyser();analyser.fftSize=256;
+    var gain=actx.createGain();gain.gain.value=1;
+    src.connect(analyser);analyser.connect(gain);
+    gain.connect(actx.destination); /* heard live */
+    /* --- recorder (canvas + narration track) --- */
+    var rec=null,canvas=null,ctx=null,W=720,H=1280,chunks=[],mime="";
+    var canRecord=record&&typeof MediaRecorder!=="undefined";
+    if(canRecord){
+      canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+      ctx=canvas.getContext("2d");
+      if(!canvas.captureStream)canRecord=false;
     }
-    var actx=new AC();
-    state.audioBlob.arrayBuffer().then(function(buf){return actx.decodeAudioData(buf)})
-    .then(function(audioBuf){
-      var dur=audioBuf.duration+1.0;
-      var src=actx.createBufferSource();src.buffer=audioBuf;
-      var analyser=actx.createAnalyser();analyser.fftSize=256;
+    if(canRecord){
       var dest=actx.createMediaStreamDestination();
-      src.connect(analyser);analyser.connect(dest);
+      gain.connect(dest); /* same voice into the file */
       var stream=canvas.captureStream(30);
       dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)});
-      var mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"]
+      mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"]
         .filter(function(m){try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})[0]||"";
       state.videoExt=mime.indexOf("mp4")>=0?"mp4":"webm";
-      var rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
-      var chunks=[];
-      rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
-      rec.onstop=function(){
-        state.videoBlob=new Blob(chunks,{type:mime||"video/webm"});
-        if(state.videoURL)URL.revokeObjectURL(state.videoURL);
-        state.videoURL=URL.createObjectURL(state.videoBlob);
-        actx.close().catch(function(){});resolve();
-      };
-      rec.onerror=function(){reject(new Error("הקלטת הסרטון נכשלה במכשיר"))};
-      var img=state.photoImg;
-      var title=state.event.title;
-      var name=$("toName").value.trim(), from=$("fromName").value.trim();
-      var lines=wrapText(ctx,$("text").value.trim(),W-110,"600 37px Heebo, sans-serif");
-      var sparks=[];for(var i=0;i<42;i++)sparks.push({x:Math.random()*W,y:Math.random()*H,
-        r:1.5+Math.random()*3.2,s:.25+Math.random()*.8,o:Math.random()*Math.PI*2});
-      var freq=new Uint8Array(analyser.frequencyBinCount);
-      var t0=performance.now();
-      rec.start(250);src.start(actx.currentTime+0.25);
-      (function frame(){
-        var t=(performance.now()-t0)/1000;
-        var p=Math.min(1,t/dur);
-        analyser.getByteFrequencyData(freq);
-        var sum=0;for(var i=0;i<40;i++)sum+=freq[i];
-        var amp=sum/(40*255); /* speaking pulse */
-        drawFrame(ctx,W,H,img,p,amp,title,name,from,lines,sparks,t);
-        setStatus("בונה את הסרטון… "+Math.round(p*100)+"%",false,35+p*60);
-        if(t<dur)requestAnimationFrame(frame);
-        else{try{rec.stop()}catch(e){resolve()}}
-      })();
-    }).catch(reject);
+      try{
+        rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000,audioBitsPerSecond:128000}:undefined);
+      }catch(e){rec=null;canRecord=false;}
+      if(rec){
+        rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+        rec.onerror=function(){};
+      }
+    }
+    if(record&&!canRecord)state.videoBlob=null;
+    /* canvas drawing data */
+    var img=state.photoImg,title=state.event.title,name=$("toName").value.trim();
+    var lines=canRecord?wrapText(ctx,text,W-110,"600 37px Heebo, sans-serif"):[];
+    var sparks=[];for(var i=0;i<42;i++)sparks.push({x:Math.random()*W,y:Math.random()*H,
+      r:1.5+Math.random()*3.2,s:.25+Math.random()*.8,o:Math.random()*Math.PI*2});
+    var freq=new Uint8Array(analyser.frequencyBinCount);
+    var startAt=actx.currentTime+0.18,finished=false,raf=0,safety=0;
+    function cleanupUI(){
+      state.speaking=false;
+      $("phone").classList.remove("speaking");
+      $("phoneImg").classList.remove("speaking");
+      $("phoneImg").style.transform="";
+      $("speakBar").className="speakBar";
+      $("phoneProg").className="phoneProg";
+      $("phoneProgBar").style.width="0";
+      updatePreview();
+    }
+    function finish(){
+      if(finished)return;finished=true;
+      cancelAnimationFrame(raf);clearTimeout(safety);
+      cleanupUI();
+      if(rec&&rec.state!=="inactive"){
+        rec.onstop=function(){
+          state.videoBlob=new Blob(chunks,{type:mime||"video/webm"});
+          if(state.videoURL)URL.revokeObjectURL(state.videoURL);
+          state.videoURL=URL.createObjectURL(state.videoBlob);
+          resolve();
+        };
+        try{rec.stop();}catch(e){resolve();}
+      }else resolve();
+    }
+    src.onended=function(){setTimeout(finish,650);}; /* short tail, then stop */
+    safety=setTimeout(finish,(dur+4)*1000);
+    if(rec)rec.start(250);
+    src.start(startAt);
+    (function frame(){
+      if(finished)return;
+      var elapsed=actx.currentTime-startAt;
+      var p=Math.max(0,Math.min(1,elapsed/dur));
+      analyser.getByteFrequencyData(freq);
+      var sum=0;for(var i=0;i<40;i++)sum+=freq[i];
+      var amp=sum/(40*255);
+      /* preview pulse + equalizer + subtitles + progress */
+      $("phoneImg").style.transform="scale("+(1.05+amp*0.07).toFixed(3)+")";
+      [2,5,9,14,20].forEach(function(bin,i){
+        eqBars[i].style.height=(4+(freq[bin]/255)*15).toFixed(1)+"px";});
+      var spoken=p*totalW;
+      spans.forEach(function(s,i){s.classList.toggle("said",weights[i]<=spoken+words[i].length);});
+      $("phoneProgBar").style.width=(p*100).toFixed(1)+"%";
+      if(canRecord){
+        var total=dur+0.85;
+        drawFrame(ctx,W,H,img,Math.min(1,Math.max(0,elapsed)/total),amp,title,name,from,lines,sparks,Math.max(0,elapsed));
+        setStatus("הקריינות מתנגנת ובונה את הסרטון עם הקול… "+Math.round(p*100)+"%",false,35+p*60);
+      }
+      raf=requestAnimationFrame(frame);
+    })();
   });
 }
+
 function wrapText(ctx,text,maxW,font){
   ctx.font=font;var words=text.split(/\s+/),lines=[],cur="";
   words.forEach(function(w){
@@ -619,15 +808,28 @@ function showResult(){
     dl.style.display="";$("shareNote").textContent=
       "טיפ: בוואטסאפ בחרו את הסרטון מהגלריה אחרי ההורדה, או לחצו \"שליחה בוואטסאפ\" ובחרו איש קשר.";
   }else{
-    /* no MediaRecorder: animated photo stays in preview, voice is the file */
-    v.style.display="none";$("dlVideo").style.display="none";
-    $("shareNote").textContent="הדפדפן הזה לא תומך ביצירת קובץ וידאו, אז הקריינות מוכנה להורדה והתמונה המונפשת בתצוגה המקדימה. נסו בכרום בנייד לסרטון מלא.";
-    var a=$("sampleAudio");a.src=state.audioURL;a.style.display="block";
+    /* no MediaRecorder: narration already played in the preview, voice is the file */
+    v.style.display="none";$("vidPlay").className="vidPlay";$("dlVideo").style.display="none";
+    $("shareNote").textContent="הדפדפן הזה לא תומך ביצירת קובץ וידאו, אז הקריינות מוכנה להורדה ואפשר לנגן אותה שוב בתצוגה המקדימה. נסו בכרום בנייד לסרטון מלא.";
+    var a=$("sampleAudio");a.src=state.audioBlobURL||state.audioURL;a.style.display="block";
   }
-  var da=$("dlAudio");da.href=state.audioURL;
+  var da=$("dlAudio");da.href=state.audioBlobURL||state.audioURL;
   res.scrollIntoView({behavior:"smooth",block:"start"});
-  if(state.videoURL)v.play().catch(function(){});
+  if(state.videoURL){
+    v.muted=false;v.volume=1;
+    var pr=v.play();
+    if(pr&&pr.catch)pr.catch(function(){
+      /* autoplay with sound blocked: big play button, one tap and it speaks */
+      $("vidPlay").className="vidPlay on";
+    });
+  }
 }
+$("vidPlay").onclick=function(){
+  var v=$("resultVideo");v.muted=false;v.volume=1;
+  $("vidPlay").className="vidPlay";
+  v.play().catch(function(){$("vidPlay").className="vidPlay on";});
+};
+$("resultVideo").addEventListener("play",function(){$("vidPlay").className="vidPlay";});
 $("shareWa").onclick=function(){
   var text="הכנתי לך סרטון ברכה מדבר 🎬 "+state.event.title+
     ($("toName").value.trim()?(" ל"+$("toName").value.trim()):"")+"!";
