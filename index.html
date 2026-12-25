@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>סרטון מהתמונה — ברכה מדברת בעברית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0906; --bg2:#14100a; --card:#1a150e; --card2:#221b11;
+  --gold:#d4af37; --gold2:#f3d98b; --gold-dim:#8a7326;
+  --ink:#f7efdc; --muted:#c9b995; --faint:#8f8163;
+  --line:rgba(212,175,55,.28); --ok:#7fd08a; --err:#ff9a8a;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:
+    radial-gradient(1100px 600px at 85% -10%, rgba(212,175,55,.16), transparent 60%),
+    radial-gradient(900px 700px at 0% 110%, rgba(120,72,20,.18), transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  color:var(--ink); font-family:"Heebo",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  min-height:100dvh;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+header{text-align:center;padding:18px 0 8px}
+h1{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:clamp(2rem,6vw,3.4rem);margin:0;line-height:1.15;
+  background:linear-gradient(180deg,#fff3d0,var(--gold2) 45%,var(--gold) 75%,#a97f1f);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:clamp(1rem,2.6vw,1.2rem);margin:10px auto 0;max-width:620px;line-height:1.6}
+.server{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 14px;border:1px solid var(--line);
+  border-radius:999px;font-size:.88rem;color:var(--muted);background:rgba(0,0,0,.25)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
+.dot.ready{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.dot.waking{background:var(--gold);animation:pulse 1s infinite alternate}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+.layout{display:grid;grid-template-columns:1fr;gap:22px;margin-top:26px}
+@media(min-width:900px){.layout{grid-template-columns:1.15fr .85fr;align-items:start}
+  .previewCol{position:sticky;top:18px}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;margin-bottom:18px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.step{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:1.12rem;font-weight:800}
+.step .n{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a04;font-weight:900}
+.hint{color:var(--faint);font-size:.9rem;margin:-6px 0 12px;line-height:1.55}
+/* upload */
+.drop{border:2px dashed rgba(212,175,55,.45);border-radius:14px;padding:26px 16px;text-align:center;
+  background:rgba(0,0,0,.22);transition:border-color .2s,background .2s;cursor:pointer;display:block;width:100%}
+.drop:hover,.drop.over{border-color:var(--gold);background:rgba(212,175,55,.08)}
+.drop svg{width:44px;height:44px;stroke:var(--gold2)}
+.drop .big{font-weight:800;font-size:1.08rem;margin-top:8px}
+.drop .small{color:var(--muted);font-size:.9rem;margin-top:4px}
+.thumbRow{display:none;align-items:center;gap:14px}
+.thumbRow img{width:74px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.thumbRow .meta{flex:1;min-width:0}
+.thumbRow .meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumbRow .meta span{color:var(--muted);font-size:.88rem}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 16px;color:var(--gold2);font-weight:700}
+.ghost:hover{border-color:var(--gold)}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:999px;padding:10px 18px;
+  font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+.chip svg{width:18px;height:18px;stroke:currentColor;flex:none}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a04;border-color:transparent}
+/* fields */
+label.fl{display:block;font-weight:700;margin:14px 0 7px}
+input[type=text],textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;font-size:1.02rem;line-height:1.6;outline:none}
+input[type=text]:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:104px;resize:vertical}
+.count{text-align:left;color:var(--faint);font-size:.82rem;margin-top:5px}
+.tpls{display:grid;gap:10px;margin-top:6px}
+.tpl{text-align:right;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;line-height:1.6;color:var(--muted);font-size:.97rem;width:100%}
+.tpl:hover{border-color:var(--gold);color:var(--ink)}
+.tpl b{color:var(--gold2);display:block;margin-bottom:2px}
+/* voice */
+.voiceRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.voice{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:14px;padding:16px 12px;
+  font-weight:800;font-size:1.05rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:8px}
+.voice svg{width:30px;height:30px;stroke:currentColor}
+.voice[aria-pressed="true"]{background:linear-gradient(180deg,rgba(243,217,139,.22),rgba(212,175,55,.12));
+  color:var(--gold2);border-color:var(--gold)}
+.sampleRow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+audio{height:40px;max-width:100%}
+/* create */
+.create{width:100%;border:0;border-radius:16px;padding:17px;font-size:1.22rem;font-weight:900;color:#241a04;
+  background:linear-gradient(180deg,#ffe9a8,var(--gold) 60%,#b98c22);
+  box-shadow:0 12px 30px rgba(212,175,55,.3);display:flex;align-items:center;justify-content:center;gap:10px}
+.create svg{width:24px;height:24px;stroke:#241a04}
+.create:disabled{opacity:.55;cursor:wait}
+.status{display:none;margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(0,0,0,.3)}
+.status.on{display:block}
+.status .msg{font-weight:700;line-height:1.6}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .4s}
+.status.err .msg{color:var(--err)}
+/* preview phone */
+.phone{margin:0 auto;width:min(340px,88vw);aspect-ratio:9/16;border-radius:34px;border:2px solid rgba(212,175,55,.5);
+  background:#000;overflow:hidden;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 8px #171208}
+.phone img.photo,.phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phone img.photo{animation:kenburns 14s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.13) translateY(-1.5%)}}
+@media(prefers-reduced-motion:reduce){.phone img.photo{animation:none}.dot.waking{animation:none}}
+.phone .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 30%,transparent 52%,rgba(0,0,0,.82));pointer-events:none}
+.phone .evTitle{position:absolute;top:22px;inset-inline:14px;text-align:center;font-family:"Frank Ruhl Libre",serif;
+  font-weight:900;font-size:1.9rem;color:var(--gold2);text-shadow:0 3px 18px rgba(0,0,0,.8);pointer-events:none}
+.phone .evSub{position:absolute;top:66px;inset-inline:14px;text-align:center;color:#fff;font-weight:700;
+  text-shadow:0 2px 10px rgba(0,0,0,.9);pointer-events:none}
+.phone .bless{position:absolute;bottom:26px;inset-inline:20px;text-align:center;line-height:1.65;font-size:1.02rem;
+  font-weight:600;text-shadow:0 2px 12px rgba(0,0,0,.95);pointer-events:none}
+.phone .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted);line-height:1.7}
+.phone .empty svg{width:56px;height:56px;stroke:var(--gold-dim);margin:0 auto 10px}
+.spark{position:absolute;border-radius:50%;background:var(--gold2);opacity:0;pointer-events:none;animation:spark 3.4s ease-in infinite}
+@keyframes spark{0%{opacity:0;transform:translateY(10px) scale(.5)}25%{opacity:.95}100%{opacity:0;transform:translateY(-90px) scale(1.15)}}
+.previewCap{text-align:center;color:var(--faint);font-size:.9rem;margin-top:14px}
+/* result */
+.result{display:none}
+.result.on{display:block}
+.result video{width:100%;border-radius:14px;background:#000;aspect-ratio:9/16;max-height:560px;object-fit:contain}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.act{border-radius:14px;padding:14px 10px;font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.act svg{width:20px;height:20px;stroke:currentColor;flex:none}
+.act.main{background:linear-gradient(180deg,#ffe9a8,var(--gold));color:#241a04;border:0}
+.act.wa{background:#1faa55;color:#fff;border:0}
+.act.line{background:transparent;border:1px solid var(--line);color:var(--gold2)}
+.act:disabled{opacity:.55;cursor:wait}
+.wide{grid-column:1/-1}
+.note{color:var(--muted);font-size:.92rem;line-height:1.65;margin-top:12px}
+.aiBox{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.aiBox video{display:none;margin-top:14px}
+footer{text-align:center;color:var(--faint);font-size:.88rem;margin-top:34px;line-height:1.7}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>סרטון מהתמונה</h1>
+    <p class="sub">מעלים תמונה של סבא, של הילד או של כל אחד — וכותבים ברכה. התמונה מתעוררת לחיים ומדברת בעברית, בסרטון מוכן לשליחה בוואטסאפ.</p>
+    <div class="server" role="status"><span class="dot waking" id="srvDot"></span><span id="srvTxt">בודק את שרת הקריינות…</span></div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <!-- 1 photo -->
+      <section class="card">
+        <h2 class="step"><span class="n">1</span> מעלים תמונה</h2>
+        <p class="hint">תמונה ברורה של פנים עובדת הכי טוב. התמונה נשארת במכשיר שלכם — היא לא נשלחת לשום שרת.</p>
+        <button type="button" class="drop" id="drop">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <div class="big">לחצו לבחירת תמונה או צילום</div>
+          <div class="small">אפשר גם לגרור תמונה לכאן</div>
+        </button>
+        <div class="thumbRow" id="thumbRow">
+          <img id="thumb" alt="התמונה שנבחרה">
+          <div class="meta"><b id="thumbName"></b><span>התמונה מוכנה — רואים אותה בתצוגה המקדימה</span></div>
+          <button type="button" class="ghost" id="changePhoto">החלפה</button>
+        </div>
+        <input class="sr" type="file" id="file" accept="image/*">
+      </section>
+
+      <!-- 2 event + text -->
+      <section class="card">
+        <h2 class="step"><span class="n">2</span> בוחרים אירוע וברכה</h2>
+        <div class="chips" id="events" role="group" aria-label="בחירת אירוע"></div>
+        <label class="fl" for="toName">למי הברכה? (שם)</label>
+        <input type="text" id="toName" placeholder="למשל: סבא יעקב / נועה / אמא" autocomplete="off">
+        <label class="fl">תבניות מוכנות — לחיצה ממלאת את הטקסט</label>
+        <div class="tpls" id="tpls"></div>
+        <label class="fl" for="text">טקסט הברכה שייאמר בקול</label>
+        <textarea id="text" maxlength="420" placeholder="כתבו כאן את הברכה…"></textarea>
+        <div class="count"><span id="count">0</span>/420 תווים · בערך <span id="secs">0</span> שניות דיבור</div>
+        <label class="fl" for="fromName">ממי הברכה? (לא חובה, יופיע בסרטון)</label>
+        <input type="text" id="fromName" placeholder="למשל: באהבה, כל המשפחה" autocomplete="off">
+      </section>
+
+      <!-- 3 voice -->
+      <section class="card">
+        <h2 class="step"><span class="n">3</span> בוחרים קול</h2>
+        <div class="voiceRow">
+          <button type="button" class="voice" id="vMale" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+            קול גבר
+          </button>
+          <button type="button" class="voice" id="vFemale" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+            קול אישה
+          </button>
+        </div>
+        <div class="sampleRow">
+          <button type="button" class="ghost" id="sampleBtn">השמעת דוגמת קול</button>
+          <audio id="sampleAudio" controls preload="none" style="display:none"></audio>
+        </div>
+      </section>
+
+      <!-- 4 create -->
+      <section class="card">
+        <h2 class="step"><span class="n">4</span> יוצרים את הסרטון</h2>
+        <button type="button" class="create" id="createBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/></svg>
+          צרו סרטון ברכה מדבר
+        </button>
+        <div class="status" id="status" role="status" aria-live="polite">
+          <div class="msg" id="statusMsg"></div>
+          <div class="bar"><i id="statusBar"></i></div>
+        </div>
+      </section>
+
+      <!-- result -->
+      <section class="card result" id="result">
+        <h2 class="step"><span class="n">✓</span> הסרטון מוכן!</h2>
+        <video id="resultVideo" controls playsinline></video>
+        <div class="actions">
+          <a class="act main" id="dlVideo" download="ברכה-מדברת.mp4" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            הורדת הסרטון
+          </a>
+          <button type="button" class="act wa" id="shareWa">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            שליחה בוואטסאפ
+          </button>
+          <a class="act line" id="dlAudio" download="קריינות-ברכה.mp3" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            הורדת הקריינות בלבד
+          </a>
+          <button type="button" class="act line" id="againBtn">יצירת ברכה נוספת</button>
+        </div>
+        <p class="note" id="shareNote"></p>
+        <div class="aiBox">
+          <b>רוצים גם סרטון AI מלא מהשרת?</b>
+          <p class="note">השרת ייצור סרטון חגיגי לפי האירוע שבחרתם (בלי התמונה שלכם — מנוע הווידאו מקבל תיאור בלבד). זה יכול לקחת כמה דקות, והסרטון עם התמונה כבר מוכן למעלה בכל מקרה.</p>
+          <button type="button" class="ghost" id="aiBtn">יצירת סרטון AI מהשרת</button>
+          <button type="button" class="ghost" id="aiCancel" style="display:none">ביטול</button>
+          <div class="status" id="aiStatus" role="status" aria-live="polite">
+            <div class="msg" id="aiMsg"></div>
+            <div class="bar"><i id="aiBar"></i></div>
+          </div>
+          <video id="aiVideo" controls playsinline></video>
+          <div class="actions" id="aiActions" style="display:none">
+            <a class="act main wide" id="aiDl" download="סרטון-AI.mp4" href="#" target="_blank" rel="noopener">הורדת סרטון ה-AI</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- preview -->
+    <div class="previewCol">
+      <div class="phone" id="phone">
+        <div class="empty" id="phoneEmpty">
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <div>כאן תופיע התמונה שלכם<br>כסרטון ברכה חי</div>
+          </div>
+        </div>
+        <img class="photo" id="phoneImg" alt="" style="display:none">
+        <div class="veil"></div>
+        <div class="evTitle" id="pvTitle">יום הולדת שמח</div>
+        <div class="evSub" id="pvName"></div>
+        <div class="bless" id="pvText"></div>
+      </div>
+      <p class="previewCap">תצוגה מקדימה חיה — ככה ייראה הסרטון</p>
+    </div>
+  </div>
+
+  <footer>הקריינות נוצרת בשרת מעוף · הסרטון נבנה במכשיר שלכם מהתמונה שהעליתם</footer>
+</div>
+
+<script>
+"use strict";
+var API="https://maof-api.onrender.com";
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- data ---------- */
+var EVENTS=[
+ {id:"birthday",label:"יום הולדת",title:"יום הולדת שמח",scene:"a joyful birthday celebration with golden balloons, a cake with candles and warm festive lights",
+  icon:'<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3M12 8v3M17 8v3"/><path d="M7 4h.01M12 4h.01M17 4h.01"/>',
+  tpl:[
+   {b:"ברכה חמה",t:"יום הולדת שמח {שם}! מאחלים לך שנה של בריאות, שמחה והצלחה בכל מה שתעשה. שתמיד תחייך ככה, ואנחנו אוהבים אותך מאוד."},
+   {b:"ברכה קצרה ומתוקה",t:"מזל טוב {שם}! עד מאה ועשרים, עם המון אושר, בריאות ואהבה מכולנו."},
+   {b:"ברכה מרגשת",t:"{שם} היקר, ביום המיוחד שלך רצינו להגיד תודה על מי שאתה. מאחלים לך שכל משאלות הלב יתגשמו, ושנזכה לחגוג איתך עוד שנים רבות."}]},
+ {id:"barmitzvah",label:"בר מצווה",title:"מזל טוב לבר המצווה",scene:"an elegant bar mitzvah celebration in a synagogue hall, Torah scroll, golden decorations and joyful family",
+  icon:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  tpl:[
+   {b:"ברכה חמה",t:"מזל טוב {שם} לבר המצווה! היום אתה נכנס לעול מצוות, ואנחנו גאים בך כל כך. שתגדל לתורה, למצוות ולמעשים טובים."},
+   {b:"ברכה קצרה",t:"{שם}, מזל טוב גדול! שתצליח בכל דרך שתבחר, ותמיד תהיה מקור גאווה למשפחה."},
+   {b:"ברכה מרגשת",t:"{שם} האהוב, שלוש עשרה שנים של אור הבאת למשפחה. ביום בר המצווה מאחלים לך חיים של תורה, שמחה וברכה, ושתמיד תלך בדרך הישר."}]},
+ {id:"wedding",label:"חתונה",title:"מזל טוב לחתונה",scene:"a romantic wedding celebration, bride and groom under a chuppah with golden lights and flowers",
+  icon:'<circle cx="9" cy="15" r="6"/><circle cx="15" cy="9" r="6"/>',
+  tpl:[
+   {b:"ברכה חמה",t:"מזל טוב {שם}! מאחלים לכם בית מלא אהבה, שמחה ושלווה. שתבנו יחד חיים יפים, ותזכו להרבה נחת וברכה."},
+   {b:"ברכה קצרה",t:"{שם}, המון מזל טוב! אהבה גדולה, בריאות ואושר לאורך כל הדרך המשותפת."},
+   {b:"ברכה מרגשת",t:"{שם} היקרים, היום אתם מתחילים פרק חדש ומרגש. יהי רצון שתהיה ביניכם תמיד אהבה ואחווה, שלום ורעות, ושתזכו לבנות בית נאמן בישראל."}]},
+ {id:"blessing",label:"ברכה כללית",title:"ברכה מכל הלב",scene:"warm golden light, olive branches and soft glowing particles, a heartfelt blessing atmosphere",
+  icon:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  tpl:[
+   {b:"ברכה חמה",t:"{שם}, רצינו לאחל לך בריאות, פרנסה טובה והרבה שמחה. שתמיד תהיה מוקף באנשים שאוהבים אותך."},
+   {b:"ברכת הצלחה",t:"בהצלחה {שם}! מאמינים בך ובטוחים שתצליח בגדול. כל הדרך איתך."},
+   {b:"ברכת תודה",t:"תודה רבה {שם} על הכל. אין כמוך, ומאחלים לך שכל הטוב שאתה נותן יחזור אליך כפליים."}]}
+];
+var state={event:EVENTS[0],voice:"male",photoURL:null,photoImg:null,photoName:"",
+  audioURL:null,audioBlob:null,videoBlob:null,videoURL:null,videoExt:"mp4",busy:false,aiCancelled:false};
+
+/* sparkles in phone */
+(function(){var p=$("phone");for(var i=0;i<16;i++){var s=document.createElement("span");s.className="spark";
+  var sz=3+Math.random()*5;s.style.width=sz+"px";s.style.height=sz+"px";
+  s.style.left=(6+Math.random()*88)+"%";s.style.bottom=(8+Math.random()*55)+"%";
+  s.style.animationDelay=(Math.random()*3.4)+"s";p.appendChild(s);}})();
+
+/* ---------- server wake ---------- */
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function fetchTimeout(url,opts,ms){
+  var c=new AbortController();var t=setTimeout(function(){c.abort()},ms);
+  opts=opts||{};opts.signal=c.signal;
+  return fetch(url,opts).finally(function(){clearTimeout(t)});
+}
+var serverReady=false;
+function pingServer(){
+  return fetchTimeout(API+"/api/health",{},90000).then(function(r){
+    if(r.ok||r.status<500){serverReady=true;$("srvDot").className="dot ready";
+      $("srvTxt").textContent="שרת הקריינות מוכן";return true;}
+    throw new Error("bad");
+  }).catch(function(){
+    $("srvDot").className="dot waking";$("srvTxt").textContent="השרת מתעורר… זה לוקח עד דקה";
+    return sleep(6000).then(pingServer);
+  });
+}
+pingServer();
+
+/* ---------- events & templates ---------- */
+var evBox=$("events");
+EVENTS.forEach(function(ev){
+  var b=document.createElement("button");b.type="button";b.className="chip";
+  b.setAttribute("aria-pressed",ev===state.event?"true":"false");
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ev.icon+"</svg>"+ev.label;
+  b.onclick=function(){state.event=ev;
+    Array.prototype.forEach.call(evBox.children,function(c){c.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");renderTpls();updatePreview();};
+  evBox.appendChild(b);
+});
+function fillName(t){var n=$("toName").value.trim();return t.replace(/\{שם\}/g,n||"אהוב שלנו")}
+function renderTpls(){
+  var box=$("tpls");box.innerHTML="";
+  state.event.tpl.forEach(function(tp){
+    var b=document.createElement("button");b.type="button";b.className="tpl";
+    b.innerHTML="<b>"+tp.b+"</b>"+fillName(tp.t);
+    b.onclick=function(){$("text").value=fillName(tp.t);updatePreview();$("text").focus();};
+    box.appendChild(b);
+  });
+}
+renderTpls();
+$("text").value=fillName(EVENTS[0].tpl[0].t);
+
+/* ---------- preview ---------- */
+function updatePreview(){
+  $("pvTitle").textContent=state.event.title;
+  var n=$("toName").value.trim(),f=$("fromName").value.trim();
+  $("pvName").textContent=n?("ל"+n):"";
+  var t=$("text").value.trim();
+  $("pvText").textContent=t+(f?("\n"+f):"");
+  $("pvText").style.whiteSpace="pre-line";
+  $("count").textContent=$("text").value.length;
+  $("secs").textContent=Math.max(1,Math.round(t.length/13));
+  renderTplsSoft();
+}
+var tplTimer=null;
+function renderTplsSoft(){clearTimeout(tplTimer);tplTimer=setTimeout(renderTpls,600)}
+["toName","fromName","text"].forEach(function(id){$(id).addEventListener("input",updatePreview)});
+updatePreview();
+
+/* ---------- photo ---------- */
+var fileInput=$("file");
+$("drop").onclick=function(){fileInput.click()};
+$("changePhoto").onclick=function(){fileInput.click()};
+["dragover","dragleave","drop"].forEach(function(e){
+  $("drop").addEventListener(e,function(ev){ev.preventDefault();
+    $("drop").classList.toggle("over",e==="dragover");
+    if(e==="drop"&&ev.dataTransfer.files[0])loadPhoto(ev.dataTransfer.files[0]);});
+});
+fileInput.onchange=function(){if(fileInput.files[0])loadPhoto(fileInput.files[0])};
+function loadPhoto(file){
+  if(!/^image\//.test(file.type)){setStatus("זה לא קובץ תמונה — בחרו תמונה מהגלריה או צלמו אחת.",true);return;}
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    if(state.photoURL)URL.revokeObjectURL(state.photoURL);
+    state.photoURL=url;state.photoImg=img;state.photoName=file.name||"תמונה";
+    $("phoneImg").src=url;$("phoneImg").style.display="block";$("phoneEmpty").style.display="none";
+    $("thumb").src=url;$("thumbName").textContent=state.photoName;
+    $("drop").style.display="none";$("thumbRow").style.display="flex";
+    setStatus("",false);
+  };
+  img.onerror=function(){setStatus("לא הצלחנו לקרוא את התמונה הזו — נסו תמונה אחרת.",true)};
+  img.src=url;
+}
+
+/* ---------- voice ---------- */
+function setVoice(v){state.voice=v;
+  $("vMale").setAttribute("aria-pressed",v==="male"?"true":"false");
+  $("vFemale").setAttribute("aria-pressed",v==="female"?"true":"false");}
+$("vMale").onclick=function(){setVoice("male")};
+$("vFemale").onclick=function(){setVoice("female")};
+
+var sampleCache={};
+$("sampleBtn").onclick=function(){
+  var btn=this;
+  if(sampleCache[state.voice]){playSample(sampleCache[state.voice]);return;}
+  btn.disabled=true;btn.textContent="טוען דוגמה… (השרת אולי מתעורר)";
+  requestVoice("שלום! אני כאן כדי לברך אותך מכל הלב.",state.voice).then(function(url){
+    sampleCache[state.voice]=url;playSample(url);
+  }).catch(function(){btn.textContent="הדוגמה נכשלה — נסו שוב";})
+  .finally(function(){btn.disabled=false;if(btn.textContent.indexOf("טוען")===0)btn.textContent="השמעת דוגמת קול";});
+};
+function playSample(url){var a=$("sampleAudio");a.src=url;a.style.display="block";a.play().catch(function(){});}
+
+/* ---------- API ---------- */
+function requestVoice(text,voice,onWait){
+  var attempt=0;
+  function go(){
+    attempt++;
+    return fetchTimeout(API+"/api/voice",{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text:text,voice:voice})},150000)
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(d){
+      if(r.ok&&d.url)return d.url;
+      throw new Error(d.error||("שגיאת שרת "+r.status));});})
+    .catch(function(e){
+      if(attempt<3){if(onWait)onWait(attempt);
+        return sleep(attempt*7000).then(go);}
+      throw e;});
+  }
+  return go();
+}
+
+/* ---------- status ---------- */
+function setStatus(msg,isErr,pct){
+  var s=$("status");
+  if(!msg){s.className="status";return;}
+  s.className="status on"+(isErr?" err":"");
+  $("statusMsg").textContent=msg;
+  $("statusBar").style.width=(pct||0)+"%";
+}
+
+/* ---------- create ---------- */
+$("createBtn").onclick=function(){
+  if(state.busy)return;
+  var text=$("text").value.trim();
+  if(!state.photoImg){setStatus("קודם מעלים תמונה — שלב 1 למעלה.",true,0);
+    $("drop").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(text.length<4){setStatus("כתבו טקסט ברכה או בחרו תבנית — שלב 2.",true,0);
+    $("text").focus();return;}
+  state.busy=true;$("createBtn").disabled=true;$("result").className="card result";
+  setStatus(serverReady?"מקליט את הקריינות בעברית…":"מעיר את שרת הקריינות… זה יכול לקחת עד דקה, לא לסגור את הדף.",false,12);
+  requestVoice(text,state.voice,function(n){
+    setStatus("השרת עוד מתעורר, מנסה שוב ("+n+"/3)…",false,18);})
+  .then(function(url){
+    state.audioURL=url;
+    return fetch(url).then(function(r){return r.blob()}).then(function(b){state.audioBlob=b;});
+  })
+  .then(function(){
+    setStatus("הקריינות מוכנה! בונה את הסרטון מהתמונה…",false,35);
+    return recordVideo();
+  })
+  .then(function(){
+    setStatus("הסרטון מוכן!",false,100);
+    showResult();
+    setTimeout(function(){setStatus("",false)},2500);
+  })
+  .catch(function(e){
+    setStatus("משהו השתבש: "+(e&&e.message?e.message:e)+". בדקו חיבור ונסו שוב — השרת לפעמים צריך דקה להתעורר.",true,0);
+  })
+  .finally(function(){state.busy=false;$("createBtn").disabled=false;});
+};
+
+/* record canvas + voice into a real video file */
+function recordVideo(){
+  return new Promise(function(resolve,reject){
+    var W=720,H=1280;
+    var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC||!canvas.captureStream||typeof MediaRecorder==="undefined"){
+      /* fallback: animated photo + audio player, still downloadable voice */
+      state.videoBlob=null;resolve();return;
+    }
+    var actx=new AC();
+    state.audioBlob.arrayBuffer().then(function(buf){return actx.decodeAudioData(buf)})
+    .then(function(audioBuf){
+      var dur=audioBuf.duration+1.0;
+      var src=actx.createBufferSource();src.buffer=audioBuf;
+      var analyser=actx.createAnalyser();analyser.fftSize=256;
+      var dest=actx.createMediaStreamDestination();
+      src.connect(analyser);analyser.connect(dest);
+      var stream=canvas.captureStream(30);
+      dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)});
+      var mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"]
+        .filter(function(m){try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})[0]||"";
+      state.videoExt=mime.indexOf("mp4")>=0?"mp4":"webm";
+      var rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+      var chunks=[];
+      rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+      rec.onstop=function(){
+        state.videoBlob=new Blob(chunks,{type:mime||"video/webm"});
+        if(state.videoURL)URL.revokeObjectURL(state.videoURL);
+        state.videoURL=URL.createObjectURL(state.videoBlob);
+        actx.close().catch(function(){});resolve();
+      };
+      rec.onerror=function(){reject(new Error("הקלטת הסרטון נכשלה במכשיר"))};
+      var img=state.photoImg;
+      var title=state.event.title;
+      var name=$("toName").value.trim(), from=$("fromName").value.trim();
+      var lines=wrapText(ctx,$("text").value.trim(),W-110,"600 37px Heebo, sans-serif");
+      var sparks=[];for(var i=0;i<42;i++)sparks.push({x:Math.random()*W,y:Math.random()*H,
+        r:1.5+Math.random()*3.2,s:.25+Math.random()*.8,o:Math.random()*Math.PI*2});
+      var freq=new Uint8Array(analyser.frequencyBinCount);
+      var t0=performance.now();
+      rec.start(250);src.start(actx.currentTime+0.25);
+      (function frame(){
+        var t=(performance.now()-t0)/1000;
+        var p=Math.min(1,t/dur);
+        analyser.getByteFrequencyData(freq);
+        var sum=0;for(var i=0;i<40;i++)sum+=freq[i];
+        var amp=sum/(40*255); /* speaking pulse */
+        drawFrame(ctx,W,H,img,p,amp,title,name,from,lines,sparks,t);
+        setStatus("בונה את הסרטון… "+Math.round(p*100)+"%",false,35+p*60);
+        if(t<dur)requestAnimationFrame(frame);
+        else{try{rec.stop()}catch(e){resolve()}}
+      })();
+    }).catch(reject);
+  });
+}
+function wrapText(ctx,text,maxW,font){
+  ctx.font=font;var words=text.split(/\s+/),lines=[],cur="";
+  words.forEach(function(w){
+    var test=cur?cur+" "+w:w;
+    if(ctx.measureText(test).width>maxW&&cur){lines.push(cur);cur=w;}else cur=test;});
+  if(cur)lines.push(cur);
+  return lines.slice(0,7);
+}
+function drawCover(ctx,img,W,H,scale){
+  var s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*scale;
+  var w=img.naturalWidth*s,h=img.naturalHeight*s;
+  ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+}
+function drawFrame(ctx,W,H,img,p,amp,title,name,from,lines,sparks,t){
+  ctx.fillStyle="#0b0906";ctx.fillRect(0,0,W,H);
+  /* blurred backdrop */
+  ctx.save();ctx.globalAlpha=.55;ctx.filter="blur(28px) brightness(.7)";
+  drawCover(ctx,img,W,H,1.25);ctx.restore();
+  /* main photo: slow zoom + speaking pulse */
+  var zoom=1.02+p*0.11+amp*0.022;
+  ctx.save();
+  roundRect(ctx,26,26,W-52,H-52,36);ctx.clip();
+  drawCover(ctx,img,W,H,zoom);
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"rgba(0,0,0,.55)");g.addColorStop(.3,"rgba(0,0,0,0)");
+  g.addColorStop(.55,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.85)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  /* sparkles */
+  sparks.forEach(function(s){
+    var y=((s.y-t*36*s.s)%H+H)%H;
+    var a=.35+.65*Math.abs(Math.sin(t*1.6+s.o));
+    ctx.beginPath();ctx.arc(s.x,y,s.r,0,7);
+    ctx.fillStyle="rgba(243,217,139,"+(a*.9)+")";ctx.fill();});
+  ctx.restore();
+  /* gold frame */
+  ctx.strokeStyle="rgba(212,175,55,.9)";ctx.lineWidth=3;
+  roundRect(ctx,26,26,W-52,H-52,36);ctx.stroke();
+  ctx.strokeStyle="rgba(212,175,55,.35)";ctx.lineWidth=1.5;
+  roundRect(ctx,38,38,W-76,H-76,30);ctx.stroke();
+  /* title */
+  ctx.textAlign="center";ctx.direction="rtl";
+  var fade=Math.min(1,t/0.8);
+  ctx.globalAlpha=fade;
+  ctx.font="900 66px 'Frank Ruhl Libre', serif";
+  ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=22;
+  var tg=ctx.createLinearGradient(0,70,0,150);
+  tg.addColorStop(0,"#fff3d0");tg.addColorStop(.55,"#f3d98b");tg.addColorStop(1,"#c79a2e");
+  ctx.fillStyle=tg;ctx.fillText(title,W/2,138,W-110);
+  if(name){ctx.font="700 40px Heebo, sans-serif";ctx.fillStyle="#ffffff";
+    ctx.fillText("ל"+name,W/2,196,W-110);}
+  /* blessing lines, highlighted by progress */
+  ctx.font="600 37px Heebo, sans-serif";
+  var lh=54,blockH=lines.length*lh+(from?58:0);
+  var y=H-84-blockH+lh-14;
+  var active=Math.floor(p*lines.length);
+  lines.forEach(function(line,i){
+    ctx.fillStyle=i<=active?"#fff7e0":"rgba(255,247,224,.55)";
+    ctx.fillText(line,W/2,y,W-100);y+=lh;});
+  if(from){ctx.font="700 34px Heebo, sans-serif";ctx.fillStyle="#f3d98b";
+    ctx.fillText(from,W/2,y+8,W-100);}
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  /* progress line */
+  ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(70,H-52,W-140,5);
+  ctx.fillStyle="#d4af37";ctx.fillRect(W-70-(W-140)*p,H-52,(W-140)*p,5);
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+
+/* ---------- result ---------- */
+function showResult(){
+  var res=$("result");res.className="card result on";
+  var v=$("resultVideo");
+  if(state.videoURL){
+    v.src=state.videoURL;v.style.display="block";
+    var dl=$("dlVideo");dl.href=state.videoURL;
+    dl.setAttribute("download","ברכה-מדברת."+state.videoExt);
+    dl.style.display="";$("shareNote").textContent=
+      "טיפ: בוואטסאפ בחרו את הסרטון מהגלריה אחרי ההורדה, או לחצו \"שליחה בוואטסאפ\" ובחרו איש קשר.";
+  }else{
+    /* no MediaRecorder: animated photo stays in preview, voice is the file */
+    v.style.display="none";$("dlVideo").style.display="none";
+    $("shareNote").textContent="הדפדפן הזה לא תומך ביצירת קובץ וידאו, אז הקריינות מוכנה להורדה והתמונה המונפשת בתצוגה המקדימה. נסו בכרום בנייד לסרטון מלא.";
+    var a=$("sampleAudio");a.src=state.audioURL;a.style.display="block";
+  }
+  var da=$("dlAudio");da.href=state.audioURL;
+  res.scrollIntoView({behavior:"smooth",block:"start"});
+  if(state.videoURL)v.play().catch(function(){});
+}
+$("shareWa").onclick=function(){
+  var text="הכנתי לך סרטון ברכה מדבר 🎬 "+state.event.title+
+    ($("toName").value.trim()?(" ל"+$("toName").value.trim()):"")+"!";
+  var file=null;
+  if(state.videoBlob){
+    try{file=new File([state.videoBlob],"ברכה-מדברת."+state.videoExt,
+      {type:state.videoBlob.type||"video/mp4"});}catch(e){}
+  }
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],text:text}).catch(function(){});
+  }else{
+    window.open("https://wa.me/?text="+encodeURIComponent(text+
+      " (צרפו את קובץ הסרטון שהורדתם)"),"_blank","noopener");
+  }
+};
+$("againBtn").onclick=function(){
+  $("result").className="card result";setStatus("",false);
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+
+/* ---------- optional AI video from server ---------- */
+function aiSet(msg,isErr,pct){
+  var s=$("aiStatus");
+  if(!msg){s.className="status";return;}
+  s.className="status on"+(isErr?" err":"");
+  $("aiMsg").textContent=msg;$("aiBar").style.width=(pct||0)+"%";
+}
+$("aiCancel").onclick=function(){state.aiCancelled=true;};
+$("aiBtn").onclick=function(){
+  var btn=this;state.aiCancelled=false;
+  btn.disabled=true;$("aiCancel").style.display="";
+  $("aiVideo").style.display="none";$("aiActions").style.display="none";
+  var prompt=state.event.scene+", cinematic, warm golden light, people smiling and celebrating, vertical video, no text, no watermark";
+  aiSet(serverReady?"שולח לשרת ליצירת סרטון AI…":"מעיר את השרת…",false,8);
+  var started=Date.now();
+  fetchTimeout(API+"/api/video",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt:prompt,duration:6,aspectRatio:"9:16"})},180000)
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(d){
+    if(d.url)return d.url;
+    var id=d.id||d.videoId||d.jobId;
+    if(!id)throw new Error(d.error||"השרת לא התחיל את היצירה");
+    return pollAi(id,started);});})
+  .then(function(url){
+    aiSet("סרטון ה-AI מוכן!",false,100);
+    var v=$("aiVideo");v.src=url;v.style.display="block";
+    $("aiDl").href=url;$("aiActions").style.display="grid";
+    v.play().catch(function(){});
+  })
+  .catch(function(e){
+    if(state.aiCancelled)aiSet("בוטל. הסרטון עם התמונה שלכם עדיין מוכן למעלה.",false,0);
+    else aiSet("סרטון ה-AI לא הצליח הפעם ("+(e&&e.message?e.message:e)+"). הסרטון עם התמונה והקריינות כבר מוכן למעלה — אפשר לנסות שוב מאוחר יותר.",true,0);
+  })
+  .finally(function(){btn.disabled=false;$("aiCancel").style.display="none";});
+};
+function pollAi(id,started){
+  if(state.aiCancelled)return Promise.reject(new Error("cancelled"));
+  var mins=Math.round((Date.now()-started)/60000*10)/10;
+  if(Date.now()-started>9*60*1000)return Promise.reject(new Error("היצירה לוקחת יותר מדי זמן"));
+  aiSet("השרת יוצר את הסרטון… עברו "+mins+" דקות. אפשר להשאיר את הדף פתוח, הסרטון עם התמונה כבר מוכן.",
+    false,Math.min(92,15+(Date.now()-started)/6000));
+  return sleep(6000).then(function(){
+    return fetchTimeout(API+"/api/video/"+encodeURIComponent(id),{},40000)
+    .then(function(r){return r.json().catch(function(){return{}})})
+    .then(function(st){
+      var status=String((st&&st.status)||"").toLowerCase();
+      if(st&&st.url&&(!status||/complete|succeed|done|ready|finish|success/.test(status)))return st.url;
+      if(/fail|error|cancel/.test(status))throw new Error("מנוע הווידאו נכשל");
+      if(st&&st.url)return st.url;
+      return pollAi(id,started);
+    })
+    .catch(function(e){
+      if(state.aiCancelled||/נכשל/.test(e.message))throw e;
+      return pollAi(id,started);});
+  });
+}
+</script>
+</body>
+</html>
